@@ -31,7 +31,7 @@ const initialInvoice = {
 const STORAGE_KEY = 'invoice-studio-line-items-v1';
 const ARCHIVE_KEY = 'invoice-studio-saved-invoices-v1';
 const DETAILS_KEY = 'invoice-studio-basic-details-v1';
-const UNIT_OPTIONS = ['Nos', 'sqm', 'sqft', 'rft', 'days', 'lump sum', 'set', 'job'];
+const UNIT_OPTIONS = ['Nos', 'RMT', 'sqm', 'sqft', 'rft', 'days', 'lump sum', 'set', 'job'];
 const INFO_FIELDS = [
   ['company', 'Your business name'],
   ['companyAddress', 'Your business address'],
@@ -138,7 +138,7 @@ function persistInvoiceArchive() {
 function renderItemsEditor() {
   document.getElementById('itemsEditor').innerHTML = items.map((item, index) => {
     const options = UNIT_OPTIONS.map(unit => `<option value="${esc(unit)}" ${item.unit.toLowerCase() === unit.toLowerCase() ? 'selected' : ''}>${esc(unit)}</option>`).join('');
-    return `<div class="item-card" data-item="${index}"><div class="mb-2 flex items-center justify-between"><span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Item ${index + 1}</span><button type="button" class="item-remove" data-remove="${index}" aria-label="Remove item ${index + 1}">Remove</button></div><div class="item-card-grid"><label class="item-desc">Description<input data-item-field="description" data-index="${index}" value="${esc(item.description)}" placeholder="Enter item description" /></label><label>Quantity<input type="number" min="0" step="0.01" data-item-field="qty" data-index="${index}" value="${esc(item.qty)}" placeholder="0" /></label><label>Rate<input type="number" min="0" step="0.01" data-item-field="rate" data-index="${index}" value="${esc(item.rate)}" placeholder="0.00" /></label><label>SAC / HSN<input data-item-field="sac" data-index="${index}" value="${esc(item.sac)}" placeholder="Code" /></label><label>Unit<select data-item-field="unit" data-index="${index}">${options}</select></label></div></div>`;
+    return `<div class="item-card" data-item="${index}"><div class="mb-2 flex items-center justify-between"><span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Item ${index + 1}</span><button type="button" class="item-remove" data-remove="${index}" aria-label="Remove item ${index + 1}">Remove</button></div><div class="item-card-grid"><label class="item-desc">Description<input data-item-field="description" data-index="${index}" value="${esc(item.description)}" placeholder="Enter item description" /></label><label>Quantity<input type="number" min="0" step="0.01" data-item-field="qty" data-index="${index}" value="${esc(item.qty)}" placeholder="0" /></label><label>Rate<input type="number" min="0" step="0.01" data-item-field="rate" data-index="${index}" value="${esc(item.rate)}" placeholder="0.00" /></label><label>PCS<input data-item-field="sac" data-index="${index}" value="${esc(item.sac)}" placeholder="PCS" /></label><label>Unit<select data-item-field="unit" data-index="${index}">${options}</select></label></div></div>`;
   }).join('');
 }
 
@@ -207,7 +207,31 @@ function renderPreview() {
   const roundOff = rounded - total;
   const line = (label, value) => `<div class="meta-line"><b>${label}</b><span>: ${value}</span></div>`;
   const interstate = String(invoice.supply).toLowerCase().includes('inter-state');
-  document.getElementById('invoicePreview').innerHTML = `<div class="invoice-watermark"><header class="invoice-top"><div class="invoice-mark">AEI<small>ANISHA EXPO INTERIOR</small></div><div><div class="invoice-company-name">${safe(invoice.company)}</div><div class="invoice-tagline">EXHIBITION STANDS · EVENT · INTERIOR</div><div class="invoice-address">${safe(invoice.companyAddress)}</div><div class="invoice-gstin">${safe(invoice.companyGstin)} &nbsp; | &nbsp; ${safe(invoice.placeSupply)}</div></div><div class="recipient-mark">Original for Recipient</div></header><div class="invoice-title">TAX INVOICE</div><div class="invoice-meta"><section><div class="meta-heading">Bill To</div>${line('Name', safe(invoice.customer))}${line('Address', safe(invoice.customerAddress))}${line('State', safe(invoice.customerState))}${line('Code', safe(invoice.stateCode))}${line('GSTIN', safe(invoice.customerGstin))}<div class="meta-line"><b>Project / Exhibition Site</b><span></span></div>${line('Project', safe(invoice.project))}</section><section>${line('Invoice No.', safe(invoice.invoiceNo))}${line('Date', formatDate(invoice.invoiceDate))}${line('P.O./W.O.', safe(invoice.poNumber))}${line('Terms', safe(invoice.terms))}${line('Supply', safe(invoice.supply))}</section></div><table class="preview-table"><thead><tr><th class="col-sno">S.No</th><th class="col-desc">Description of Work / Services</th><th class="col-qty">Qty</th><th class="col-unit">Unit</th><th class="col-sac">SAC</th><th class="col-rate">Rate ₹</th><th class="col-taxable">Taxable ₹</th><th class="col-gst">GST%</th><th class="col-tax">Tax ₹</th><th class="col-amount">Amount ₹</th></tr></thead><tbody>${displayRows.map(row => `<tr><td>${row.index + 1}</td><td>${esc(row.item.description || '')}</td><td>${row.qty.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</td><td>${esc(row.item.unit || '')}</td><td>${esc(row.item.sac || '')}</td><td>${money(row.rate)}</td><td>${money(row.taxable)}</td><td>${taxRate}%</td><td>${money(row.tax)}</td><td>${money(row.amount)}</td></tr>`).join('')}${printReservedRows}</tbody></table><div class="invoice-bottom-grid"><div class="bank-block"><strong>No. of Lines: ${rows.length} &nbsp; Total Qty: ${rows.reduce((sum, row) => sum + row.qty, 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}</strong><br><br><strong>Bank Details (RTGS / NEFT / IMPS)</strong><br>A/c Name: ${safe(invoice.bankName)} &nbsp; | &nbsp; A/c Type: Current<br>Bank: Axis Bank — Uphar Vihar Branch, New Delhi &nbsp; | &nbsp; A/c No: ${safe(invoice.accountNo)} &nbsp; | &nbsp; IFSC: ${safe(invoice.ifsc)}</div><div class="totals-block"><div class="total-row"><span>Taxable Amount</span><span>${money(subtotal)}</span></div><div class="total-row"><span>CGST</span><span>${interstate ? '0.00' : money(taxTotal / 2)}</span></div><div class="total-row"><span>SGST</span><span>${interstate ? '0.00' : money(taxTotal / 2)}</span></div><div class="total-row"><span>IGST</span><span>${interstate ? money(taxTotal) : '0.00'}</span></div><div class="total-row"><span>Round Off</span><span>${roundOff < 0 ? '-' : ''}${money(Math.abs(roundOff))}</span></div><div class="total-row grand"><span>Grand Total ₹</span><span>${money(rounded)}</span></div></div></div><div class="amount-words">Amount In Words : RUPEES ${amountInWords(rounded)}</div><div class="invoice-footer"><div><div class="terms-title">Terms & Conditions :</div><div class="terms-copy">${esc(invoice.notes)}</div></div><div class="signature"><div class="signature-company">For ${safe(invoice.company)}</div><a class="signature-image-link" href="https://imgbb.com/" target="_blank" rel="noopener noreferrer" aria-label="Open the original signature image"><img class="signature-mark" src="https://i.ibb.co/C3KqbZQz/Screenshot-2026-12-20-193153.png" alt="Authorized signature"></a><div class="signature-rule">${safe(invoice.signatory)}</div><div class="signature-caption">Proprietor — Authorized Signatory</div></div></div><div class="invoice-strip">EXHIBITION STALLS &nbsp; · &nbsp; INTERIOR FIT-OUT &nbsp; · &nbsp; EVENT SETUP &nbsp; · &nbsp; TURNKEY PROJECTS</div></div>`;
+  document.getElementById('invoicePreview').innerHTML = `<div class="invoice-watermark"><header class="invoice-top"><div class="invoice-mark">AEI<small>ANISHA EXPO INTERIOR</small></div><div><div class="invoice-company-name">${safe(invoice.company)}</div><div class="invoice-tagline">EXHIBITION STANDS · EVENT · INTERIOR</div><div class="invoice-address">${safe(invoice.companyAddress)}</div><div class="invoice-gstin">${safe(invoice.companyGstin)} &nbsp; | &nbsp; ${safe(invoice.placeSupply)}</div></div><div class="recipient-mark">Original for Recipient</div></header><div class="invoice-title">TAX INVOICE</div><div class="invoice-meta"><section><div class="meta-heading">Bill To</div>${line('Name', safe(invoice.customer))}${line('Address', safe(invoice.customerAddress))}${line('State', safe(invoice.customerState))}${line('Code', safe(invoice.stateCode))}${line('GSTIN', safe(invoice.customerGstin))}<div class="meta-line"><b>Project / Exhibition Site</b><span></span></div>${line('Project', safe(invoice.project))}</section><section>${line('Invoice No.', safe(invoice.invoiceNo))}${line('Date', formatDate(invoice.invoiceDate))}${line('P.O./W.O.', safe(invoice.poNumber))}${line('Terms', safe(invoice.terms))}${line('Supply', safe(invoice.supply))}</section></div><table class="preview-table"><thead><tr><th class="col-sno">S.No</th><th class="col-desc">Description of Work / Services</th><th class="col-pcs">PCS</th><th class="col-qty">Qty</th><th class="col-unit">Unit</th><th class="col-rate">Rate ₹</th><th class="col-taxable">Taxable ₹</th><th class="col-gst">GST%</th><th class="col-tax">Tax ₹</th><th class="col-amount">Amount ₹</th></tr></thead><tbody>${displayRows.map(row => `<tr><td>${row.index + 1}</td><td>${esc(row.item.description || '')}</td><td>${esc(row.item.sac || '')}</td><td>${row.qty.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</td><td>${esc(row.item.unit || '')}</td><td>${money(row.rate)}</td><td>${money(row.taxable)}</td><td>${taxRate}%</td><td>${money(row.tax)}</td><td>${money(row.amount)}</td></tr>`).join('')}${printReservedRows}</tbody></table><div class="invoice-bottom-grid"><div class="bank-block"><strong>No. of Lines: ${rows.length} &nbsp; Total Qty: ${rows.reduce((sum, row) => sum + row.qty, 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}</strong><br><br><strong>Bank Details (RTGS / NEFT / IMPS)</strong><br>A/c Name: ${safe(invoice.bankName)} &nbsp; | &nbsp; A/c Type: Current<br>Bank: Axis Bank — Uphar Vihar Branch, New Delhi &nbsp; | &nbsp; A/c No: ${safe(invoice.accountNo)} &nbsp; | &nbsp; IFSC: ${safe(invoice.ifsc)}</div><div class="totals-block"><div class="total-row"><span>Taxable Amount</span><span>${money(subtotal)}</span></div><div class="total-row"><span>CGST</span><span>${interstate ? '0.00' : money(taxTotal / 2)}</span></div><div class="total-row"><span>SGST</span><span>${interstate ? '0.00' : money(taxTotal / 2)}</span></div><div class="total-row"><span>IGST</span><span>${interstate ? money(taxTotal) : '0.00'}</span></div><div class="total-row"><span>Round Off</span><span>${roundOff < 0 ? '-' : ''}${money(Math.abs(roundOff))}</span></div><div class="total-row grand"><span>Grand Total ₹</span><span>${money(rounded)}</span></div></div></div><div class="amount-words">Amount In Words : RUPEES ${amountInWords(rounded)}</div><div class="invoice-footer"><div><div class="terms-title">Terms & Conditions :</div><div class="terms-copy">${esc(invoice.notes)}</div></div><div class="signature"><div class="signature-company">For ${safe(invoice.company)}</div><a class="signature-image-link" href="https://imgbb.com/" target="_blank" rel="noopener noreferrer" aria-label="Open the original signature image"><img class="signature-mark" src="https://i.ibb.co/C3KqbZQz/Screenshot-2026-12-20-193153.png" alt="Authorized signature"></a><div class="signature-rule">${safe(invoice.signatory)}</div><div class="signature-caption">Proprietor — Authorized Signatory</div></div></div><div class="invoice-strip">EXHIBITION STALLS &nbsp; · &nbsp; INTERIOR FIT-OUT &nbsp; · &nbsp; EVENT SETUP &nbsp; · &nbsp; TURNKEY PROJECTS</div></div>`;
+}
+
+// Keep the live preview at true A4 proportions while scaling it to its panel.
+function fitInvoicePreview() {
+  const wrap = document.querySelector('.invoice-wrap');
+  const paper = document.getElementById('invoicePreview');
+  if (!wrap || !paper) return;
+
+  const styles = getComputedStyle(wrap);
+  const horizontalSpace = wrap.clientWidth - parseFloat(styles.paddingLeft) - parseFloat(styles.paddingRight);
+  const scale = Math.min(1, Math.max(0.1, horizontalSpace / 794));
+  const verticalSpace = parseFloat(styles.paddingTop) + parseFloat(styles.paddingBottom)
+    + parseFloat(styles.borderTopWidth) + parseFloat(styles.borderBottomWidth);
+
+  paper.style.transform = `scale(${scale})`;
+  paper.style.marginLeft = `${Math.max(0, (horizontalSpace - 794 * scale) / 2)}px`;
+  wrap.style.height = `${paper.offsetHeight * scale + verticalSpace}px`;
+}
+
+const invoiceWrap = document.querySelector('.invoice-wrap');
+if (window.ResizeObserver && invoiceWrap) {
+  new ResizeObserver(fitInvoicePreview).observe(invoiceWrap);
+} else {
+  window.addEventListener('resize', fitInvoicePreview);
 }
 
 let saveTimer;
@@ -289,14 +313,23 @@ function nextInvoiceNumber(value) {
 async function captureInvoice() {
   if (typeof window.html2canvas !== 'function') throw new Error('Invoice image export is unavailable. Check your internet connection and try again.');
   const paper = document.getElementById('invoicePreview');
-  return window.html2canvas(paper, {
-    backgroundColor: '#ffffff',
-    scale: 2,
-    useCORS: true,
-    logging: false,
-    scrollX: 0,
-    scrollY: 0
-  });
+  const originalTransform = paper.style.transform;
+  const originalMargin = paper.style.marginLeft;
+  paper.style.transform = 'none';
+  paper.style.marginLeft = '0';
+  try {
+    return await window.html2canvas(paper, {
+      backgroundColor: '#ffffff',
+      scale: 2,
+      useCORS: true,
+      logging: false,
+      scrollX: 0,
+      scrollY: 0
+    });
+  } finally {
+    paper.style.transform = originalTransform;
+    paper.style.marginLeft = originalMargin;
+  }
 }
 
 function saveBlob(blob, filename) {
@@ -533,3 +566,4 @@ renderBasicInfo();
 renderItemsEditor();
 renderPreview();
 renderSavedInvoices();
+fitInvoicePreview();
