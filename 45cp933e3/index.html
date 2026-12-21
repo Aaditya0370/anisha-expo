@@ -17,12 +17,12 @@
 
 <body class="min-h-screen bg-[var(--color-bg)] text-[var(--color-text)] font-[var(--font-body)]">
   <header class="no-print border-b border-slate-200/80 bg-white/90 backdrop-blur">
-    <div class="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-5 py-4 sm:px-8">
-      <a href="/" class="flex items-center gap-3" aria-label="Anisha Expo Interior home">
+    <div class="site-header-inner mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-5 py-4 sm:px-8">
+      <a href="/" class="site-brand flex flex-none items-center gap-3" aria-label="Anisha Expo Interior home">
         <span class="flex h-10 w-10 flex-none items-center justify-center"><img src="https://i.ibb.co/Y4qXWFCw/image.png" alt="Anisha Expo Interior logo" class="h-full w-full object-contain" /></span>
-        <span><span class="block font-[var(--font-heading)] text-[15px] font-extrabold tracking-tight">Anisha Expo Interior</span><span class="block text-xs text-[var(--color-muted)]">Invoice editor</span></span>
+        <span class="site-brand-copy"><span class="block whitespace-nowrap font-[var(--font-heading)] text-[15px] font-extrabold tracking-tight">Anisha Expo Interior</span><span class="block text-xs text-[var(--color-muted)]">Invoice editor</span></span>
       </a>
-      <div class="flex flex-wrap items-center justify-end gap-2 sm:gap-3">
+      <div class="site-header-actions flex flex-wrap items-center justify-end gap-2 sm:gap-3">
         <span id="saveStatus" class="hidden text-xs font-medium text-emerald-700 sm:inline-flex sm:items-center sm:gap-1.5"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>Changes saved</span>
         <button id="savedInvoicesBtn" type="button" aria-haspopup="dialog" aria-controls="savedInvoicesDialog" class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-600 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700"><svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
             <path d="M5 4h12l3 3v13H4V4h1Z" />
